@@ -17,10 +17,10 @@ iXpert is a **discontinued (2012-03-09) iOS app** for encoding/decoding computat
 ## Architecture
 
 - `MasterViewController` is the root controller. It owns `OptionViewController`, `DetailViewController`, and `HowtoViewController` and swaps them in/out manually via `removeFromSuperview` + `insertSubview:atIndex:` — there is no `UINavigationController`. View transitions are animated with `UIViewAnimationTransitionFlipFromRight/Left` (option ↔ detail) and `CurlDown/Up` (option ↔ how-to).
-- `MasterViewController ChangeViews:` is a single `IBAction` switching on the sender button to set the mode string (`NSStringOption`), background image, and keyboard type before flipping. Adding a mode means extending that branch plus `viewDidLoad`'s button wiring.
+- `MasterViewController ChangeViews:` is a single `IBAction` switching on the sender button to set the mode string (`NSStringOption`), background image, Decode-button visibility, and keyboard type (`UIKeyboardTypeNumberPad` for Bin2/Oct) before flipping. `DetailViewController` repeats that per-mode setup in `viewDidLoad` (first load) and branches on `NSStringOption` again in `Process:` (encode/decode) and `textView:shouldChangeTextInRange:` (`NSCharacterSet` invertedSet filtering, Hex2/Bin2/Oct only; other modes accept any input).
+- Adding a mode touches all of: an outlet + button in `OptionViewController` (`.h`/`.m`/`.xib`) with its button images, the `ChangeViews:` branch and the `addTarget:` wiring in `MasterViewController viewDidLoad`, the three `DetailViewController` branches above, a `Background 2 <Mode>.png`, and the converter method. Missing one leaves a button that does nothing.
+- One-way modes (Rev, MD5) set `UIButtonDec.hidden = YES` in both controllers.
 - Conversion logic lives in two static utility classes (class `+` methods only, no instances): `RatingSystem` (Hex/Bin/Oct/Reverse/Leet, both numeral-system and ASCII variants) and `Hashes` (Base64 encode/decode, MD5 via CommonCrypto). Naming follows `XtoY:` (e.g. `ASCIItoHex:`, `HextoDec:`).
-- Input validation lives in `DetailViewController` using `NSCharacterSet` invertedSet filtering per mode (plus `keyboardType` set by `MasterViewController` — `UIKeyboardTypeNumberPad` for Bin2/Oct).
-- One-way modes (Rev, MD5) hide the Decode button (`UIButtonDec.hidden = YES`).
 
 ## Notes
 

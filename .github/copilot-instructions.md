@@ -1,6 +1,6 @@
 # iXpert Repository
 
-**ALWAYS FOLLOW THESE INSTRUCTIONS FIRST.** Only fallback to additional search and context gathering if the information in these instructions is incomplete or found to be in error.
+Start from these instructions; search the code when they are incomplete or turn out to be wrong.
 
 iXpert is a discontinued (2012-03-09) iOS (iPhone/iPod) application for encoding and decoding computational data formats, built with Objective-C using manual reference counting. The repository is preserved as a **historical reference only** — no new features or bug fixes are planned.
 
