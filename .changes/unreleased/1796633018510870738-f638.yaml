@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'refreshed `AGENTS.md` to list every place a new conversion mode must touch, including the `DetailViewController` branches in `viewDidLoad`, `Process:` and `textView:shouldChangeTextInRange:`, dropped the test and `switch` criteria from the `code-review` skill''s Warning row that contradicted its own exclusions, and reworded the all-caps preamble of `.github/copilot-instructions.md`'
-time: '2026-12-07T08:43:38.510774558Z'
