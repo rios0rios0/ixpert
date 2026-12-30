@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review pull requests and diffs in ixpert — the preserved 2012 iOS unit and encoding converter in manual-reference-counted Objective-C — against the rios0rios0/guide standards, with extra weight on conversion correctness, retain/release balance, and the view-transition structure. Use when reviewing a PR, a branch, or staged changes here."
+description: "Review pull requests and diffs in ixpert — the preserved 2012 iOS encoding/decoding converter in manual-reference-counted Objective-C — against the rios0rios0/guide standards, with extra weight on conversion correctness, retain/release balance, and the view-transition structure. Use when reviewing a PR, a branch, or staged changes here."
 ---
 
 # Code review — `ixpert`
@@ -45,9 +45,9 @@ guide disagree, the guide wins and this file should be corrected in the same pul
    `git symbolic-ref refs/remotes/origin/HEAD` (strip `refs/remotes/origin/`; fall back to `main`),
    then read the diff with `git diff <default>...HEAD` and the file list with
    `git diff <default>...HEAD --name-only`.
-2. **Read whole files, not just hunks.** A hunk cannot show a layering violation, a missing
-   test, or a duplicated helper. Open every changed file in full, plus the files it imports
-   from the layer below.
+2. **Read whole files, not just hunks.** A hunk cannot show an unbalanced `retain`/`release`,
+   a mode branch missing from one of the controllers, or a duplicated helper. Open every
+   changed file in full, plus the files it imports.
 3. **Check the change set as a unit** — not only the code. A change that alters behaviour,
    configuration, or architecture is incomplete without its changelog entry and its
    documentation update, and that omission is a finding in its own right.
@@ -65,9 +65,9 @@ them before the generic ones.
 - **Conversion correctness is the product.** `RatingSystem` (hex, binary, octal, reverse, leet) and `Hashes` (Base64, MD5 via CommonCrypto) each need boundary checks: empty input, an odd-length hex string, invalid Base64 padding, non-ASCII characters, and the one-way modes (`Rev` decode, `MD5` decode) staying one-way.
 - **Input validation lives in `DetailViewController`.** A mode that accepts input its converter cannot handle produces a silent wrong answer — the worst failure mode for a converter.
 - **MD5 is a hash, not encryption.** Any documentation or UI text that implies it is reversible or secure should be corrected; do not add it as a security feature.
-- **Manual reference counting, everywhere.** Balance every `retain` with a `release` in `dealloc`; no ARC, no blocks, no modern literals. **Critical** when unbalanced.
+- **Manual reference counting, everywhere.** Every owning reference (`alloc`/`new`/`copy`/`retain`) is balanced by exactly one `release` or `autorelease`: a local right after it is handed to a retaining property or superview (as `MasterViewController` does with `detailController`), a retained ivar or property in `dealloc`. No ARC, no blocks, no modern literals. **Critical** when unbalanced.
 - **The view-transition structure is deliberate**: Option ↔ Detail uses `UIViewAnimationTransitionFlipFromRight/Left`, Option ↔ How-to uses `CurlDown/Up`. A new view must fit that model rather than introducing a navigation controller.
-- **Adding a mode touches several places at once** — the option button and its normal/selected images, the mode's background, the converter method, and the validation. A partial addition leaves a button that does nothing.
+- **Adding a mode touches several places at once** — the outlet, button, and normal/selected images in `OptionViewController` (`.h`/`.m`/`.xib`); the `ChangeViews:` branch and the `addTarget:` wiring in `MasterViewController`; the `viewDidLoad` and `Process:` branches in `DetailViewController` (plus a `textView:shouldChangeTextInRange:` filter only when the mode restricts input, as Hex2/Bin2/Oct do); a `Background 2 <Mode>.png`; and the converter method. A partial addition leaves a button that does nothing.
 - **Treat this as an archive** — no ARC migration, no Swift, no Storyboards, no auto-layout, no reformatting.
 
 ### Commands a reviewer should be able to quote
